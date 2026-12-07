@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80" role="img" aria-label="lurelab">
+  <g fill="none" stroke="#efe7d6" stroke-width="1.6">
+    <circle cx="40" cy="40" r="34"/><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="12"/>
+    <path d="M40 6v68M6 40h68M16 16l48 48M64 16L16 64"/>
+  </g>
+  <ellipse cx="54" cy="27" rx="4" ry="6" transform="rotate(35 54 27)" fill="#d4674e"/>
+  <text x="92" y="48" font-family="Palatino Linotype, Palatino, Georgia, serif" font-size="44" font-style="italic" font-weight="600" fill="#efe7d6">lurelab</text>
+  <text x="94" y="68" font-family="Palatino Linotype, Palatino, Georgia, serif" font-size="13.5" font-style="italic" fill="#b9b09c">a field journal of uninvited visitors</text>
+</svg>
