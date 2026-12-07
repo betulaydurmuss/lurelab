@@ -145,17 +145,20 @@ func New(addrs map[string]string, seed uint64) *Sim {
 	return &Sim{addrs: addrs, rng: rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15))} // #nosec G404 -- synthetic demo traffic
 }
 
-func (s *Sim) pick() (script, string, []([2]string)) {
+// pick draws everything random a visit needs under the lock, because
+// visits run concurrently and rand.Rand is not safe for that.
+func (s *Sim) pick() (script, string, int, []([2]string)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sc := scripts[s.rng.IntN(len(scripts))]
 	src := fmt.Sprintf("%s.%d", pool[s.rng.IntN(3)], 2+s.rng.IntN(60))
-	return sc, src, sc.steps(s.rng)
+	port := 30000 + s.rng.IntN(30000)
+	return sc, src, port, sc.steps(s.rng)
 }
 
 // Visit plays one random visitor and waits for it to leave.
 func (s *Sim) Visit(ctx context.Context) error {
-	sc, src, steps := s.pick()
+	sc, src, port, steps := s.pick()
 	addr, ok := s.addrs[sc.service]
 	if !ok {
 		return fmt.Errorf("no %s trap", sc.service)
@@ -167,7 +170,6 @@ func (s *Sim) Visit(ctx context.Context) error {
 	}
 	defer func() { _ = c.Close() }()
 	_ = c.SetDeadline(time.Now().Add(10 * time.Second))
-	port := 30000 + s.rng.IntN(30000)
 	if _, err := fmt.Fprintf(c, "PROXY TCP4 %s 127.0.0.1 %d 0\r\n", src, port); err != nil {
 		return err
 	}
